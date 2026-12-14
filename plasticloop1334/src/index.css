@@ -1,0 +1,260 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-sage/25 text-ink;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #34434a transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    @apply bg-line rounded-full;
+  }
+  :focus-visible {
+    outline: 2px solid #80c9a5;
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line/70 bg-card;
+  }
+  .card-pad {
+    @apply p-5 md:p-6;
+  }
+  .card-hover {
+    @apply transition-colors duration-200 hover:border-line hover:bg-raised/60;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-sage text-[#12211a] hover:bg-[#b6e4ac];
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-raised text-ink hover:border-sage/40 hover:bg-[#2b3c43];
+  }
+  .btn-ghost {
+    @apply btn text-ink2 hover:bg-raised hover:text-ink;
+  }
+  .btn-danger {
+    @apply btn border border-coral/30 bg-coral/10 text-coral hover:bg-coral/20;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-bg/60 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink3 transition-colors focus:border-mint/60 focus:outline-none focus:ring-1 focus:ring-mint/30;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink2;
+  }
+  .hint {
+    @apply mt-1 text-xs text-ink3;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-lg border border-line bg-raised/70 px-2 py-1 text-[11px] font-medium text-ink2;
+  }
+  .table-wrap {
+    @apply w-full overflow-x-auto;
+  }
+  .tbl {
+    @apply w-full min-w-[640px] border-collapse text-left text-sm;
+  }
+  .tbl th {
+    @apply border-b border-line px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-ink3;
+  }
+  .tbl td {
+    @apply border-b border-line/60 px-3 py-3 align-middle text-ink2;
+  }
+  .tbl tbody tr:hover {
+    @apply bg-raised/40;
+  }
+  .fade-in {
+    animation: fade 0.35s ease-out both;
+  }
+  .link {
+    @apply text-mint hover:text-sage hover:underline;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dark map for the Midnight Nature theme. The tiles are inverted to a dark palette. */
+.leaflet-container {
+  background: #0d161b;
+  font-family: inherit;
+  z-index: 0;
+}
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(0.92) contrast(0.9) saturate(0.6);
+}
+.leaflet-container a {
+  color: #83bdeb;
+}
+.leaflet-control-attribution {
+  background: rgba(23, 35, 42, 0.85) !important;
+  color: #81938f !important;
+  font-size: 10px;
+}
+.leaflet-control-attribution a {
+  color: #83bdeb !important;
+}
+.leaflet-bar a {
+  background: #1d292e !important;
+  color: #f1f5ef !important;
+  border-color: #34434a !important;
+}
+.leaflet-bar a:hover {
+  background: #25343a !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #1d292e !important;
+  color: #f1f5ef !important;
+  border: 1px solid #34434a;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+}
+.leaflet-popup-close-button {
+  color: #81938f !important;
+  font-size: 18px !important;
+  padding: 6px 8px 0 0 !important;
+}
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.leaflet-popup-content p {
+  margin: 0;
+}
+.leaflet-control-scale-line {
+  background: rgba(23, 35, 42, 0.8) !important;
+  border-color: #34434a !important;
+  color: #b9c8c4 !important;
+}
+.map-pin-wrap {
+  background: none;
+  border: none;
+}
+.map-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 2px solid #111a20;
+  box-shadow: 0 0 0 3px rgba(128, 201, 165, 0.18);
+  transition: transform 0.15s ease;
+}
+.map-pin span {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #111a20;
+}
+.map-pin-wrap-active .map-pin {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(166, 217, 154, 0.28);
+}
+.map-me-wrap {
+  background: none;
+  border: none;
+}
+.map-me {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid #111a20;
+  background: #83bdeb;
+  box-shadow: 0 0 0 3px rgba(131, 189, 235, 0.25);
+}
+.map-me span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #111a20;
+}
+.map-me::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(131, 189, 235, 0.7);
+  animation: map-pulse 2s ease-out infinite;
+}
+@keyframes map-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* Keep chart legends inside narrow cards on small screens */
+.recharts-legend-wrapper {
+  max-width: 100% !important;
+}
+.recharts-default-legend {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 12px;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #111;
+  }
+  .card {
+    border-color: #ddd;
+    background: #fff;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
