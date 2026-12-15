@@ -2,6 +2,10 @@
  * Local store. Used when Supabase environment variables are not set.
  * Data is saved in this browser only (localStorage). It has the same shape as
  * the Postgres schema in supabase/migrations, so the app code does not change.
+ *
+ * The saved data is read again before every operation, and other tabs are
+ * notified through the `storage` event, so two tabs in the same browser stay
+ * in step instead of overwriting each other.
  */
 import type { Filter, Profile, SelectOptions, Store, Table } from './types';
 
@@ -122,7 +126,9 @@ function ensureSeed(db: LocalDB) {
       ...a,
       created_at: new Date().toISOString(),
     }));
+    return true;
   }
+  return false;
 }
 
 const listeners = new Set<() => void>();
@@ -130,20 +136,47 @@ function notify() {
   listeners.forEach((fn) => fn());
 }
 
+const dataListeners = new Set<() => void>();
+function emitData() {
+  dataListeners.forEach((fn) => fn());
+}
+
+if (typeof window !== 'undefined') {
+  // Another tab changed the saved data. Reload it and tell the open pages.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY && event.key !== null) return;
+    notify();
+    emitData();
+  });
+}
+
 export function createLocalStore(): Store {
-  const db = read();
-  ensureSeed(db);
+  const load = (): LocalDB => {
+    const next = read();
+    if (ensureSeed(next)) write(next);
+    return next;
+  };
+  let db = load();
   write(db);
+
+  /** Read the latest saved state before every operation. */
+  const sync = () => {
+    db = load();
+  };
 
   return {
     mode: 'local',
 
     async signUp(email, password, fullName) {
+      sync();
       const clean = email.trim().toLowerCase();
+      if (db.users.some((u) => u.email === clean)) throw new Error('An account with this email already exists.');
+      const hash = await hashPassword(password);
+      sync();
       if (db.users.some((u) => u.email === clean)) throw new Error('An account with this email already exists.');
       const id = uuid();
       const now = new Date().toISOString();
-      db.users.push({ id, email: clean, password_hash: await hashPassword(password), created_at: now });
+      db.users.push({ id, email: clean, password_hash: hash, created_at: now });
       // The setup account of a new local workspace becomes the administrator so
       // the platform can be configured. This happens once only: later accounts,
       // and accounts created after a deletion, are always citizens.
@@ -165,31 +198,39 @@ export function createLocalStore(): Store {
       db.session = id;
       write(db);
       notify();
+      emitData();
     },
 
     async signIn(email, password) {
+      sync();
       const clean = email.trim().toLowerCase();
       const user = db.users.find((u) => u.email === clean);
       if (!user) throw new Error('No account found with this email.');
       if (user.password_hash !== (await hashPassword(password))) throw new Error('Incorrect password.');
+      sync();
       const profile = db.tables.profiles.find((p) => p.id === user.id);
       if (profile?.suspended) throw new Error('This account is suspended. Contact the PlasticLoop team.');
       db.session = user.id;
       write(db);
       notify();
+      emitData();
     },
 
     async signOut() {
+      sync();
       db.session = null;
       write(db);
       notify();
+      emitData();
     },
 
     sessionUserId() {
+      sync();
       return db.session;
     },
 
     async loadProfile() {
+      sync();
       if (!db.session) return null;
       const row = db.tables.profiles.find((p) => p.id === db.session);
       return (row as Profile) || null;
@@ -200,13 +241,20 @@ export function createLocalStore(): Store {
       return () => listeners.delete(cb);
     },
 
+    onDataChange(cb) {
+      dataListeners.add(cb);
+      return () => dataListeners.delete(cb);
+    },
+
     async resetPassword(email) {
+      sync();
       const clean = email.trim().toLowerCase();
       if (!db.users.some((u) => u.email === clean)) throw new Error('No account found with this email.');
       // The local store has no mail server. The caller shows the next-step message.
     },
 
     async updatePassword(password) {
+      sync();
       const user = db.users.find((u) => u.id === db.session);
       if (!user) throw new Error('Please sign in again.');
       user.password_hash = await hashPassword(password);
@@ -214,6 +262,7 @@ export function createLocalStore(): Store {
     },
 
     async deleteAccount() {
+      sync();
       const id = db.session;
       if (!id) throw new Error('Please sign in again.');
       db.users = db.users.filter((u) => u.id !== id);
@@ -226,9 +275,11 @@ export function createLocalStore(): Store {
       db.session = null;
       write(db);
       notify();
+      emitData();
     },
 
     async select<T>(table: Table, opts: SelectOptions = {}): Promise<T[]> {
+      sync();
       const rows = db.tables[table].filter((row) => matches(row, opts.where ?? []));
       if (opts.order) {
         const { col, asc = true } = opts.order;
@@ -243,24 +294,30 @@ export function createLocalStore(): Store {
     },
 
     async insert<T>(table: Table, row: Record<string, unknown>): Promise<T> {
+      sync();
       const now = new Date().toISOString();
       const freshRow: Row = { id: uuid(), created_at: now, ...row };
       db.tables[table].push(freshRow);
       write(db);
+      emitData();
       return { ...freshRow } as T;
     },
 
     async update<T>(table: Table, id: string, patch: Record<string, unknown>): Promise<T> {
+      sync();
       const row = db.tables[table].find((r) => r.id === id);
       if (!row) throw new Error('Record not found.');
       Object.assign(row, patch);
       write(db);
+      emitData();
       return { ...row } as T;
     },
 
     async remove(table: Table, id: string) {
+      sync();
       db.tables[table] = db.tables[table].filter((r) => r.id !== id);
       write(db);
+      emitData();
     },
 
     async upload(file: File, folder: string) {
@@ -274,6 +331,7 @@ export function createLocalStore(): Store {
     },
 
     async awardPoints(userId, amount, reason, refId) {
+      sync();
       const profile = db.tables.profiles.find((p) => p.id === userId);
       if (!profile) return;
       profile.points = Number(profile.points || 0) + amount;
@@ -286,6 +344,7 @@ export function createLocalStore(): Store {
         created_at: new Date().toISOString(),
       });
       write(db);
+      emitData();
     },
   };
 }

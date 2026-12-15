@@ -31,6 +31,7 @@ import {
   listReports,
   listUsers,
   listVolunteers,
+  onDataChange,
   saveCentre,
   setAttendance,
   setCentreVerified,
@@ -112,6 +113,24 @@ export default function Admin() {
 
   useEffect(() => {
     void load();
+    // Local mode: reload when another tab changes the data.
+    const off = onDataChange(() => {
+      void load();
+    });
+    // Supabase mode: new sign-ups arrive from other browsers, so poll and also
+    // reload when the admin comes back to this tab.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load();
+    }, 10000);
+    const onFocus = () => {
+      void load();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      off();
+      window.clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

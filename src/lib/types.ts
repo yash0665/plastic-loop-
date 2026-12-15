@@ -253,6 +253,8 @@ export interface Store {
   sessionUserId(): string | null;
   loadProfile(): Promise<Profile | null>;
   onAuthChange(cb: () => void): () => void;
+  /** Called when saved data changes (other tabs in local mode). */
+  onDataChange(cb: () => void): () => void;
   resetPassword(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
   deleteAccount(): Promise<void>;

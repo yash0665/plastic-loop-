@@ -101,6 +101,11 @@ export function createSupabaseStore(): Store {
       return () => listeners.delete(cb);
     },
 
+    onDataChange() {
+      // Supabase pages refresh by polling and on window focus.
+      return () => {};
+    },
+
     async resetPassword(email) {
       const { error } = await sb.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
         redirectTo: `${window.location.origin}/reset`,

@@ -217,6 +217,11 @@ export default function Layout() {
 
         <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <div className="mx-auto w-full max-w-6xl fade-in">
+            {backendMode === 'local' && (
+              <div className="mb-4 rounded-xl border border-amber/30 bg-amber/10 px-3 py-2 text-xs text-ink2">
+                Local mode: data is saved in this browser only. Other browsers and devices cannot see these accounts. Connect Supabase to share data between people.
+              </div>
+            )}
             <Outlet />
           </div>
         </main>

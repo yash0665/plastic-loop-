@@ -34,6 +34,11 @@ export const backendMode = store.mode;
 
 const nowIso = () => new Date().toISOString();
 
+/** Run a callback when saved data changes (another tab in local mode). */
+export function onDataChange(cb: () => void) {
+  return store.onDataChange(cb);
+}
+
 /* ------------------------------------------------------------------ notify */
 
 export async function notify(userId: string, title: string, body: string, tone: Tone = 'mint', link?: string) {
